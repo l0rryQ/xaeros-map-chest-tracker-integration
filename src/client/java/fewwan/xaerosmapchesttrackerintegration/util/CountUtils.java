@@ -1,9 +1,9 @@
 package fewwan.xaerosmapchesttrackerintegration.util;
 
-import net.minecraft.component.DataComponentTypes;
-import net.minecraft.component.type.ContainerComponent;
-import net.minecraft.item.Item;
-import net.minecraft.item.ItemStack;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.component.ItemContainerContents;
 
 import java.util.List;
 
@@ -22,7 +22,7 @@ public class CountUtils {
             count += stack.getCount();
         }
 
-        ContainerComponent containerComponent = stack.get(DataComponentTypes.CONTAINER);
+        ItemContainerContents containerComponent = stack.get(DataComponents.CONTAINER);
         if (containerComponent != null) {
             count += countItemsInContainer(containerComponent, searchItem) * stack.getCount();
         }
@@ -30,8 +30,8 @@ public class CountUtils {
         return count;
     }
 
-    private static int countItemsInContainer(ContainerComponent container, Item searchItem) {
-        return container.streamNonEmpty()
+    private static int countItemsInContainer(ItemContainerContents container, Item searchItem) {
+        return container.nonEmptyItemCopyStream()
                 .mapToInt(stack -> countItemInStack(stack, searchItem))
                 .sum();
     }

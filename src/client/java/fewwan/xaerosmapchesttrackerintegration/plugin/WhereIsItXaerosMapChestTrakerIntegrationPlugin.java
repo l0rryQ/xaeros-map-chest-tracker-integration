@@ -1,29 +1,33 @@
 package fewwan.xaerosmapchesttrackerintegration.plugin;
 
 import fewwan.xaerosmapchesttrackerintegration.util.CountUtils;
-import net.minecraft.item.Item;
-import net.minecraft.nbt.NbtCompound;
-import net.minecraft.nbt.NbtElement;
-import net.minecraft.nbt.NbtList;
-import net.minecraft.registry.Registries;
-import net.minecraft.text.Text;
-import net.minecraft.util.Identifier;
-import net.minecraft.util.math.BlockPos;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.Tag;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
+import net.minecraft.world.item.Item;
 import red.jackf.chesttracker.api.memory.Memory;
 import red.jackf.chesttracker.api.memory.MemoryBank;
+import red.jackf.chesttracker.api.memory.MemoryBankAccess;
 import red.jackf.chesttracker.api.providers.ProviderUtils;
-import red.jackf.chesttracker.impl.memory.MemoryBankAccessImpl;
 import red.jackf.whereisit.api.SearchRequest;
 import red.jackf.whereisit.api.SearchResult;
 import red.jackf.whereisit.client.api.WhereIsItClientPlugin;
 import red.jackf.whereisit.client.api.events.OnResult;
 import red.jackf.whereisit.client.api.events.OnResultsCleared;
 import red.jackf.whereisit.client.api.events.SearchInvoker;
-import xaero.common.XaeroMinimapSession;
 import xaero.common.minimap.waypoints.Waypoint;
-import xaero.common.minimap.waypoints.WaypointSet;
-import xaero.common.minimap.waypoints.WaypointsManager;
+import xaero.hud.minimap.BuiltInHudModules;
+import xaero.hud.minimap.module.MinimapSession;
+import xaero.hud.minimap.waypoint.WaypointColor;
+import xaero.hud.minimap.waypoint.WaypointPurpose;
+import xaero.hud.minimap.waypoint.set.WaypointSet;
+import xaero.hud.minimap.world.MinimapWorld;
 
+import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
@@ -31,22 +35,21 @@ import java.util.function.Consumer;
 
 public class WhereIsItXaerosMapChestTrakerIntegrationPlugin implements WhereIsItClientPlugin {
     private static final String SUFFIX = " [CT]";
-    private static final int COLOR_ID = 0;
+    private static final WaypointColor WAYPOINT_COLOR = WaypointColor.BLACK;
     private static boolean running = false;
     private static Item searchItem = null;
 
     private static Item getItemFromSearchRequest(SearchRequest request) {
-        NbtList criterionList = request.toTag();
+        ListTag criterionList = request.toTag();
 
-        for (NbtElement element : criterionList) {
-            if (element instanceof NbtCompound compound) {
-                if (compound.contains("type", NbtElement.STRING_TYPE) &&
-                        "whereisit:item".equals(compound.getString("type"))) {
-                    if (compound.contains("item", NbtElement.STRING_TYPE)) {
-                        String itemId = compound.getString("item");
-                        Identifier itemIdentifier = Identifier.tryParse(itemId);
+        for (Tag element : criterionList) {
+            if (element instanceof CompoundTag compound) {
+                if ("whereisit:item".equals(compound.getString("type").orElse(null))) {
+                    Optional<String> itemId = compound.getString("item");
+                    if (itemId.isPresent()) {
+                        Identifier itemIdentifier = Identifier.tryParse(itemId.get());
                         if (itemIdentifier != null) {
-                            return Registries.ITEM.get(itemIdentifier);
+                            return BuiltInRegistries.ITEM.getOptional(itemIdentifier).orElse(null);
                         }
                     }
                 }
@@ -61,21 +64,25 @@ public class WhereIsItXaerosMapChestTrakerIntegrationPlugin implements WhereIsIt
         return true;
     }
 
+    private static WaypointSet getCurrentWaypointSet() {
+        MinimapSession session = BuiltInHudModules.MINIMAP.getCurrentSession();
+        if (session == null) return null;
+
+        MinimapWorld world = session.getWorldManager().getCurrentWorld();
+        if (world == null) return null;
+
+        return world.getCurrentWaypointSet();
+    }
+
     private static void onResults(Collection<SearchResult> results) {
         if (searchItem == null) return;
         running = true;
 
-        XaeroMinimapSession minimapSession = XaeroMinimapSession.getCurrentSession();
-        if (minimapSession == null) return;
-
-        WaypointsManager waypointsManager = minimapSession.getWaypointsManager();
-        WaypointSet waypointSet = waypointsManager.getWaypoints();
+        WaypointSet waypointSet = getCurrentWaypointSet();
         if (waypointSet == null) return;
 
-        List<Waypoint> waypoints = waypointSet.getList();
-
         Optional<Identifier> key = ProviderUtils.getPlayersCurrentKey();
-        Optional<MemoryBank> optionalMemoryBank = MemoryBankAccessImpl.INSTANCE.getLoaded();
+        Optional<MemoryBank> optionalMemoryBank = MemoryBankAccess.INSTANCE.getLoaded();
         if (optionalMemoryBank.isEmpty()) return;
         MemoryBank memoryBank = optionalMemoryBank.get();
 
@@ -88,12 +95,12 @@ public class WhereIsItXaerosMapChestTrakerIntegrationPlugin implements WhereIsIt
             Memory memory = optionalMemory.get();
             int totalItemCount = CountUtils.countItemsOf(memory.items(), searchItem);
 
-            String itemName = Text.translatable(searchItem.getTranslationKey()).getString();
+            String itemName = Component.translatable(searchItem.getDescriptionId()).getString();
             String waypointName = totalItemCount + " " + itemName + SUFFIX;
             String waypointLabel = totalItemCount <= 99 ? String.valueOf(totalItemCount) : "99";
 
-            waypoints.add(new Waypoint(pos.getX(), pos.getY(), pos.getZ(),
-                    waypointName, waypointLabel, COLOR_ID, 0, true));
+            waypointSet.add(new Waypoint(pos.getX(), pos.getY(), pos.getZ(),
+                    waypointName, waypointLabel, WAYPOINT_COLOR, WaypointPurpose.NORMAL, true));
         }
     }
 
@@ -102,15 +109,16 @@ public class WhereIsItXaerosMapChestTrakerIntegrationPlugin implements WhereIsIt
         running = false;
         searchItem = null;
 
-        XaeroMinimapSession minimapSession = XaeroMinimapSession.getCurrentSession();
-        if (minimapSession == null) return;
-
-        WaypointsManager waypointsManager = minimapSession.getWaypointsManager();
-        WaypointSet waypointSet = waypointsManager.getWaypoints();
+        WaypointSet waypointSet = getCurrentWaypointSet();
         if (waypointSet == null) return;
 
-        List<Waypoint> waypoints = waypointSet.getList();
-        waypoints.removeIf(waypoint -> waypoint.isTemporary() && waypoint.getName().endsWith(SUFFIX));
+        List<Waypoint> toRemove = new ArrayList<>();
+        for (Waypoint waypoint : waypointSet.getWaypoints()) {
+            if (waypoint.isTemporary() && waypoint.getName().endsWith(SUFFIX)) {
+                toRemove.add(waypoint);
+            }
+        }
+        waypointSet.removeAll(toRemove);
     }
 
     @Override

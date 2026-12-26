@@ -6,7 +6,6 @@ import net.fabricmc.loader.api.Version;
 import net.fabricmc.loader.api.VersionParsingException;
 import net.fabricmc.loader.api.metadata.CustomValue;
 import net.fabricmc.loader.api.metadata.version.VersionPredicate;
-import net.fabricmc.loader.impl.util.version.VersionPredicateParser;
 
 import java.util.Map;
 import java.util.Optional;
@@ -34,7 +33,7 @@ public class ModCheckUtils {
 
             VersionPredicate versionConstraint;
             try {
-                versionConstraint = VersionPredicateParser.parse(versionConstraintString);
+                versionConstraint = VersionPredicate.parse(versionConstraintString);
             } catch (VersionParsingException e) {
                 throw new RuntimeException(e);
             }

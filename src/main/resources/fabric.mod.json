@@ -5,20 +5,17 @@
     "name": "${name}",
     "description": "Show Chest Tracker results in Xaero's map.",
     "authors": [
-        "Fewwan"
+        "Fewwan",
+        "ponuing",
+        "l0rryq"
     ],
     "contact": {
-        "homepage": "https://modrinth.com/mod/xaeros-map-chest-tracker-integration",
-        "issues": "https://github.com/fewwan/xaeros-map-chest-tracker-integration/issues",
-        "sources": "https://github.com/fewwan/xaeros-map-chest-tracker-integration"
+        "homepage": "https://github.com/l0rryQ/xaeros-map-chest-tracker-integration"
     },
     "license": "LGPL v3",
     "icon": "assets/xaeros-map-chest-tracker-integration/icon.png",
     "environment": "client",
     "entrypoints": {
-        "preLaunch": [
-            "fewwan.xaerosmapchesttrackerintegration.util.bootstrap.XaerosMapChestTrackerIntegrationPreLaunchEntrypoint"
-        ],
         "client": [
             "fewwan.xaerosmapchesttrackerintegration.XaerosMapChestTrackerIntegrationClient"
         ],
@@ -30,9 +27,10 @@
         "xaeros-map-chest-tracker-integration.client.mixins.json"
     ],
     "depends": {
-        "fabricloader": ">=0.13.0",
-        "fabric": "*",
+        "fabricloader": ">=0.20.1",
+        "fabric-api": "*",
         "minecraft": "${minecraft_dependency}",
+        "java": ">=25",
         "chesttracker": "${chesttracker_dependency}",
         "whereisit": "${whereisit_dependency}"
     },

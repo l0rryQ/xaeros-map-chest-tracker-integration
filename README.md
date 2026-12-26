@@ -15,5 +15,6 @@ This mod is compatible with Xaero's Minimap, Better PVP, and their fair versions
 
 ### Requirements:
 
-* [Chest Tracker (Unofficial port)](https://modrinth.com/mod/chest-tracker-port)
+* [Chest Tracker (Unofficial 26.3 port)](https://modrinth.com/mod/chest-tracker-port)
+* [Where Is It (Unofficial 26.3 port)](https://modrinth.com/mod/where-is-it-port)
 * [Xaero's Minimap](https://modrinth.com/mod/xaeros-minimap)
