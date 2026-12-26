@@ -1,5 +1,6 @@
 # Xaero's Map Chest Tracker Integration
 
+__[dowbload](https://github.com/l0rryQ/xaeros-map-chest-tracker-integration/releases/latest)__
 
 [![License](https://img.shields.io/github/license/fewwan/xaeros-map-chest-tracker-integration.svg)](http://www.gnu.org/licenses/lgpl-3.0.html)
 
