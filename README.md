@@ -1,13 +1,9 @@
 # Xaero's Map Chest Tracker Integration
 
-[![License](https://img.shields.io/github/license/fewwan/xaeros-map-chest-tracker-integration.svg)](http://www.gnu.org/licenses/lgpl-3.0.html)
-[![Issues](https://img.shields.io/github/issues/fewwan/xaeros-map-chest-tracker-integration.svg)](https://github.com/fewwan/xaeros-map-chest-tracker-integration/issues)
-![workflow](https://github.com/fewwan/xaeros-map-chest-tracker-integration/actions/workflows/build.yml/badge.svg)
-[![MC Versions](http://cf.way2muchnoise.eu/versions/For%20MC_xaeros-map-chest-tracker-integration_all.svg)](https://curseforge.com/minecraft/mc-mods/xaeros-map-chest-tracker-integration)
-[![CurseForge](http://cf.way2muchnoise.eu/full_xaeros-map-chest-tracker-integration_downloads.svg)](https://curseforge.com/minecraft/mc-mods/xaeros-map-chest-tracker-integration)
-[![Modrinth Downloads](https://img.shields.io/modrinth/dt/xaeros-map-chest-tracker-integration?logo=modrinth)](https://modrinth.com/mod/xaeros-map-chest-tracker-integration)
 
-This mod extends [Chest Tracker](https://modrinth.com/mod/chest-tracker) functionality, showing the results
+[![License](https://img.shields.io/github/license/fewwan/xaeros-map-chest-tracker-integration.svg)](http://www.gnu.org/licenses/lgpl-3.0.html)
+
+This mod extends [Chest Tracker (Unofficial port)](https://modrinth.com/mod/chest-tracker-port) functionality, showing the results
 in [Xaero's World map](https://modrinth.com/mod/xaeros-world-map).
 
 This mod is compatible with Xaero's Minimap, Better PVP, and their fair versions.
@@ -18,5 +14,5 @@ This mod is compatible with Xaero's Minimap, Better PVP, and their fair versions
 
 ### Requirements:
 
-* [ChestTracker](https://modrinth.com/mod/chest-tracker)
+* [Chest Tracker (Unofficial port)](https://modrinth.com/mod/chest-tracker-port)
 * [Xaero's Minimap](https://modrinth.com/mod/xaeros-minimap)
